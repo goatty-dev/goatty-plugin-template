@@ -30,7 +30,9 @@ keywords = ["find", "search", "files"] # help people find it in goatty's plugin 
 
 [compat]
 goatty = ">=0.0.1"         # semver requirement on goatty's version
-os = ["linux"]             # where your packages have builds (linux, macos, windows)
+os = ["linux"]             # the OSes it supports (linux, macos, windows). An OS listed here
+#                            without a build for it uses the tool from the system's package
+#                            manager (Homebrew on a Mac): say how to install it in `description`
 # shells = ["zsh"]         # default; add "powershell" for Windows (goatty's managed shell there)
 
 # [requires]
@@ -73,7 +75,9 @@ completions = ["fd", "--gen-completions", "zsh"]
 
 [[package.asset]]
 target = "x86_64-linux"    # x86_64/aarch64 × linux/macos/windows, or "any"; Windows on ARM
-#                            takes x86_64-windows (emulated) when there's no aarch64-windows build
+#                            takes x86_64-windows (emulated) when there's no aarch64-windows build,
+#                            Apple silicon takes x86_64-macos (Rosetta 2) the same way. A universal
+#                            macOS build is listed twice: x86_64-macos and aarch64-macos
 url = "https://github.com/sharkdp/fd/releases/download/v10.5.0/fd-v10.5.0-x86_64-unknown-linux-musl.tar.gz"
 sha256 = "761c72dc8e120d85b22292063be8a796e2eeb20eb3e4f38b8fa2343ccf3514a7"
 size = 1573549             # bytes, shown before installing
@@ -180,7 +184,7 @@ advanced = true            # behind "Show advanced settings"
 # [[env]], [[file]], [[command]], [[snippet]]) keep it to those, so Windows
 # doesn't show a toggle that only works on Unix. Whatever tests a left-out
 # setting in `when` is left out with it.
-#   os = ["linux", "macos"]
+#   os = ["linux", "macos"]  # Unix tools (sudo, col, less): macOS has them too, so not ["linux"]
 #   shells = ["zsh"]
 # A list joined for a PATH-like variable: separator = "path" (":", or ";" on Windows).
 
