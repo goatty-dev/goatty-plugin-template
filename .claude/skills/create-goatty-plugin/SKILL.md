@@ -16,7 +16,13 @@ A goatty plugin is a declarative `plugin.toml` (+ optional zsh files). goatty do
    gh api "repos/OWNER/REPO/releases?per_page=8" --jq '.[] | select(.prerelease|not) | "\(.tag_name) \(.published_at)"'
    gh api repos/OWNER/REPO/releases/tags/TAG --jq '.assets[] | "\(.name) \(.size) \(.digest)"'
    ```
-   Prefer `x86_64-unknown-linux-musl` / `aarch64-unknown-linux-musl` (static). If only a glibc build exists for a target, use it and say so in a comment. Archives can be `.tar.gz` (the default), `.tar.xz`, `.tar.zst`, `.tar` or `.zip`: set `format` to match the URL (`goatty-plugin hash` prints it, and `validate` refuses a mismatch). A raw executable is `format = "binary"`. macOS builds go under `x86_64-macos` / `aarch64-macos`.
+   Prefer `x86_64-unknown-linux-musl` / `aarch64-unknown-linux-musl` (static). If only a glibc build exists for a target, use it and say so in a comment. Archives can be `.tar.gz` (the default), `.tar.xz`, `.tar.zst`, `.tar` or `.zip`: set `format` to match the URL (`goatty-plugin hash` prints it, and `validate` refuses a mismatch). A raw executable is `format = "binary"`.
+
+   macOS builds go under `x86_64-macos` (Intel) / `aarch64-macos` (Apple silicon):
+   - A universal build (one archive for both CPUs) is listed twice, once per target, with the same URL and sha256.
+   - Apple silicon takes `x86_64-macos` (under Rosetta 2) when there's no `aarch64-macos` build; Intel Macs never take an `aarch64-macos` one.
+   - No macOS build upstream (eza: Homebrew only)? Still list `macos` in `[compat] os` and say in `description` how Mac users install the tool (`brew install …`): goatty then uses the copy on `PATH` and tells the user to install it until there is one. Leave `macos` out only when the tool doesn't run on macOS at all.
+   - Settings, aliases and variables for Unix tools (`sudo`, `col`, `less`, a `MANPAGER` pipeline) get `os = ["linux", "macos"]`, never `["linux"]`.
 
 3. **Hash and inspect each asset:** `goatty-plugin hash URL…`. The printed sha256 must equal upstream's digest (`sha256:…` from the API above, or the project's checksums file). The listed executables give `bin` and `root` (the directory inside the archive, `""` for the top level).
 
