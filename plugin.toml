@@ -313,6 +313,32 @@ when = "fzf_files"
 # id = "pattern"
 # label = "Name contains"
 #
+# For a task runner whose list shows each entry's parameters (`just --list`
+# prints `bump version # doc` and `run *args # doc`), set `params = true` on
+# the source. Each line is then a name followed by its parameters
+# (`name`, `name=default`, `*rest`, `+rest`): Enter runs the picked name at
+# once; goatty asks only for the parameters it can't run without (`version`,
+# `+files`), never for `*rest` or ones with a default, and adds each answer
+# as its own argument. Shift+Enter puts the line on the prompt without
+# running it, so the user can type the arguments. The input must be a whole
+# word of `run` ("{recipe}", not "x{recipe}"), and `params` doesn't work in
+# snippets or with `keys`. Needs goatty >= 0.4.4: set [compat] goatty.
+#
+# [[command]]
+# id = "run-recipe"
+# title = "Run a recipe"
+# run = ["just", "{recipe}"]
+#
+# [[command.input]]
+# id = "recipe"
+# label = "Recipe"
+# strict = true
+#
+# [command.input.source]
+# run = ["just", "--list", "--unsorted", "--list-heading", "", "--list-prefix", ""]
+# split = " # "      # cuts off the doc comment; the rest is `name params`
+# params = true
+#
 # Instead of `run`, a command can send `keys` to the program running in the
 # focused pane (an editor, a REPL, any TUI; goatty#240): text with vim-style
 # key names (<Esc>, <Enter>, <Tab>, <BS>, <Up>, <F5>, <C-c>, <M-x>, <S-Tab>;
