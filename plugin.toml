@@ -181,7 +181,7 @@ group = "Integration"
 advanced = true            # behind "Show advanced settings"
 
 # Only on some hosts: `os` and `shells` on a setting (and on [[alias]],
-# [[env]], [[file]], [[command]], [[snippet]]) keep it to those, so Windows
+# [[suffix_alias]], [[env]], [[file]], [[command]], [[snippet]]) keep it to those, so Windows
 # doesn't show a toggle that only works on Unix. Whatever tests a left-out
 # setting in `when` is left out with it.
 #   os = ["linux", "macos"]  # Unix tools (sudo, col, less): macOS has them too, so not ["linux"]
@@ -214,6 +214,19 @@ name = "fd"
 command = "fd"
 args = ["{args}"]
 description = "fd with the options chosen in goatty's settings"
+
+# Suffix aliases open a file by typing its name: with this one, typing
+# `README.md` runs `bat --paging=always README.md` (zsh's `alias -s`; goatty's
+# PowerShell does the same for a bare file name that exists). `ext` is the
+# extension without the dot; the file name goes after `args`. Same rules as
+# [[alias]] (command, `when`, `os`, `shells`); listed under the `aliases`
+# permission. Older goatty builds refuse it: set `[compat] goatty`.
+#
+# [[suffix_alias]]
+# ext = "md"
+# command = "bat"
+# args = ["--paging=always"]
+# description = "Show Markdown files"
 
 # Environment variables, exported in every goatty shell (before completion).
 [[env]]
