@@ -58,7 +58,9 @@ A goatty plugin is a declarative `plugin.toml` (+ optional zsh files). goatty do
    ```
    Optionally try it: `goattyd plugin install --path .` (on a test machine or with a throwaway `HOME`).
 
-8. **Versions.** `version` is the plugin's own semver: bump it for any change (a new tool version is at least a minor bump). In the registry, a new version is a new `plugins/<id>/<version>/` directory; never edit a published one.
+8. **Showcase.** Fill in `showcase.toml`: the gallery `group` (`files`, `git`, `languages`, `data`, `shell`, `system`) and 1–4 examples of using the plugin with its default settings. Capture output from the real tool in a scratch folder: `goatty-plugin showcase capture --type "<what the user types>" --does "<a few plain words>" -- <the command the alias expands to>`. Replace any user name, host name or home path it warns about; otherwise don't edit the output. Leave `output` out for full-screen programs. `does` describes, it doesn't sell. Check with `goatty-plugin showcase check showcase.toml` and `showcase preview`. In the registry the file goes to `plugins/<id>/showcase.toml`, next to the version directories.
+
+9. **Versions.** `version` is the plugin's own semver: bump it for any change (a new tool version is at least a minor bump). In the registry, a new version is a new `plugins/<id>/<version>/` directory; never edit a published one.
 
 ## Hard rules
 
