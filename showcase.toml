@@ -1,0 +1,43 @@
+# How galleries show this plugin: goatty's website (/plugins) and
+# Settings → Plugins → Browse. Presentation only: it never changes what goatty
+# installs and never appears in the install plan.
+#
+# In the registry it goes next to the version directories, not inside one:
+#   plugins/<id>/showcase.toml      (not versioned: edit it any time)
+#   plugins/<id>/<version>/plugin.toml
+# Rules and review: https://github.com/goatty-dev/goatty-registry/blob/main/CONTRIBUTING.md#3-showcase
+#
+# Check it:   goatty-plugin showcase check showcase.toml
+# Look at it: goatty-plugin showcase preview showcase.toml
+
+# The gallery section: files, git, languages, data, shell or system.
+group = "files"
+
+# 1 to 4 examples, in order. Galleries show the first one or two; a gallery
+# row shows the first example's first word ("fd") as the plugin's trigger.
+[[example]]
+# What you type (one line, at most 60 columns). Use the plugin's own aliases
+# as goatty defines them with default settings. For a key combination, write
+# keys = "Ctrl+R" instead (as Settings → Shortcuts writes it).
+type = "fd main"
+# What it does, in a few plain words (at most 80 characters). Describe, don't
+# sell: "find files by name", not "the fastest find ever".
+does = "find files and folders by name, skipping .gitignore'd ones"
+# What the terminal prints: at most 8 lines of 80 columns. Real output only,
+# from running the tool with the plugin's defaults; don't type it by hand:
+#   goatty-plugin showcase capture --type "fd main" -- fd main
+# turns the tool's colors into this markup: the 16 color names (<red>,
+# <bright-cyan>, …), <b> <dim> <i> <u>, and &lt; &gt; &amp; for < > &.
+# Run it in an example folder: no user names, host names, home paths, tokens
+# or IP addresses in the output.
+output = """
+<bright-cyan>src/</bright-cyan><cyan>main.rs</cyan>
+"""
+
+[[example]]
+type = "fd -e rs"
+does = "every file with an extension"
+output = """
+<bright-cyan>src/</bright-cyan><cyan>lib.rs</cyan>
+<bright-cyan>src/</bright-cyan><cyan>main.rs</cyan>
+"""

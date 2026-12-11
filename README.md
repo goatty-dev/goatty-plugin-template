@@ -16,6 +16,7 @@ goatty shows users all of this before installing: the downloads with their check
 ```
 plugin.toml                    the manifest (every field explained in comments)
 zsh/init.zsh                   optional shell code (here: the `fcd` helper)
+showcase.toml                  how the galleries show it: section and examples with real output
 .github/workflows/validate.yml CI: validate, render, check downloads, zsh -n
 .claude/skills/create-goatty-plugin/SKILL.md   a Claude Code skill that builds a plugin with you
 ```
@@ -36,7 +37,12 @@ goatty-plugin validate .            # every problem, with its location
 goatty-plugin render . --set hidden=on   # the zsh code and files goatty generates
 goatty-plugin check-downloads .     # every asset downloads and matches
 
-# 3. Try it in goatty (on the machine running goattyd):
+# 3. Show how it's used, with real output (see "Showcase" below):
+goatty-plugin showcase capture --type "fd main" -- fd main   # a ready-to-paste [[example]]
+goatty-plugin showcase check showcase.toml
+goatty-plugin showcase preview showcase.toml
+
+# 4. Try it in goatty (on the machine running goattyd):
 goattyd plugin install --path .     # shows the install plan, marked "local, unverified"
 goattyd plugin set fd hidden on     # or use Settings → Plugins
 goattyd plugin uninstall fd
@@ -44,9 +50,15 @@ goattyd plugin uninstall fd
 
 Using Claude Code? Open this repository and ask it to "create a goatty plugin for <tool>": the bundled skill (`.claude/skills/create-goatty-plugin`) knows the format, the rules and the checks.
 
+## Showcase
+
+[`showcase.toml`](showcase.toml) is how goatty's website and Settings → Plugins → Browse show your plugin: its gallery section (`files`, `git`, `languages`, `data`, `shell` or `system`) and 1–4 examples, each what you type (or the keys you press), what it does in a few plain words, and what the terminal prints back. It only describes the plugin; it never changes what gets installed. Without one, the plugin lands under "More tools" with no examples.
+
+Use real output: `goatty-plugin showcase capture -- <command>` runs the command on a terminal and turns its colors into the showcase's markup (the 16 terminal color names, so every gallery can use its own theme). Run it in an example folder, keep it to what the plugin's default settings do, and leave out personal data. The file explains every field in comments; the registry's [CONTRIBUTING.md](https://github.com/goatty-dev/goatty-registry/blob/main/CONTRIBUTING.md#3-showcase) has the rules.
+
 ## Publishing
 
-Plugins reach users through a registry. To get into the official one, open a pull request against [goatty-registry](https://github.com/goatty-dev/goatty-registry) that adds your plugin as `plugins/<id>/<version>/` (this directory's `plugin.toml` and `zsh/`, without `.github`, `.claude` or this README). Its [CONTRIBUTING.md](https://github.com/goatty-dev/goatty-registry/blob/main/CONTRIBUTING.md) has the rules; maintainers review against [REVIEW.md](https://github.com/goatty-dev/goatty-registry/blob/main/REVIEW.md) and sign the index.
+Plugins reach users through a registry. To get into the official one, open a pull request against [goatty-registry](https://github.com/goatty-dev/goatty-registry) that adds your plugin as `plugins/<id>/<version>/` (this directory's `plugin.toml` and `zsh/`, without `.github`, `.claude` or this README) and its showcase as `plugins/<id>/showcase.toml`, next to the version directories. Its [CONTRIBUTING.md](https://github.com/goatty-dev/goatty-registry/blob/main/CONTRIBUTING.md) has the rules; maintainers review against [REVIEW.md](https://github.com/goatty-dev/goatty-registry/blob/main/REVIEW.md) and sign the index.
 
 ## What makes a good plugin
 
