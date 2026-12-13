@@ -421,6 +421,41 @@ when = "fzf_files"
 # say = "| only file names"
 # to = "| xargs -n1 basename"
 
+# --- Scripts on PATH (optional) -------------------------------------------------
+#
+# A [[script]] puts one of the plugin's own text files on PATH in goatty
+# shells, by `name`: a helper too long for an alias, that other programs can
+# run too (a subshell, xargs, find -exec, a [[command]]'s `run`). goatty
+# copies it into its generated configuration (current/zsh/bin, or
+# current/pwsh/bin on Windows), executable, after checking it against the
+# installed files. It's a program, so it adds the `binaries` permission (say
+# why in [permissions]); the install review shows every script in full, and
+# an update shows its diff. Needs goatty with scripts (#564): set [compat]
+# goatty accordingly.
+#
+# Scripts are per OS. On Linux and macOS the file runs by its #! line and its
+# name is the command; on Windows it's `name.ps1` (or .cmd/.bat). A file can
+# only be offered where it runs, so give each OS its own entry with the same
+# name and an `os` limit (and list those OSes in [compat] os). Keep macOS in
+# mind: its sed, date and readlink are BSD's, not GNU's.
+#
+# [[script]]
+# name = "fdg"                     # the command (letters, digits, '-', '_'; no '.')
+# file = "scripts/fdg"             # in this plugin; starts with #!/bin/sh
+# os = ["linux", "macos"]
+# description = "Find files and grep them"
+#
+# [[script]]
+# name = "fdg"
+# file = "scripts/fdg.ps1"
+# os = ["windows"]
+#
+# Personal plugins: for your own scripts you don't need a registry or this
+# template. `goattyd plugin create my-tools --script ./fdg` writes a minimal
+# plugin into ~/.config/goatty/plugins/my-tools and installs it;
+# `goattyd plugin reload my-tools` installs your edits after a review, and
+# `goattyd plugin share my-tools` sends it to your other hosts.
+
 # --- Shell code (only when you really need it) -----------------------------------
 #
 # A zsh file shipped with the plugin, sourced in every goatty shell after
@@ -459,8 +494,8 @@ when = "fcd"               # only when the setting is on
 
 # --- Permissions -----------------------------------------------------------------
 #
-# goatty derives what a plugin may do from this file: [[package]] means
-# `binaries`, zsh.init means `shell-code` (aliases, env and files are listed
+# goatty derives what a plugin may do from this file: [[package]] and
+# [[script]] mean `binaries`, zsh.init means `shell-code` (aliases, env and files are listed
 # automatically). Say WHY for the powerful ones; validation fails without it.
 # `network` is yours to declare if the tool itself talks to the internet.
 # A zsh plugin package (`source`) needs `binaries` too: it's downloaded code.
