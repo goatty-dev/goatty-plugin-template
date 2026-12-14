@@ -7,6 +7,8 @@
 #
 # Format reference: https://github.com/goatty-dev/goatty/blob/main/docs/plugins.md
 # Check your work:  goatty-plugin validate .   (and: render, check-downloads)
+#                   goattyd plugin validate .  (goatty after 0.4.5: the checks of the goattyd you have
+#                   installed, and the install plan it would show; installs nothing)
 
 # --- Who and what --------------------------------------------------------------
 
@@ -29,15 +31,21 @@ keywords = ["find", "search", "files"] # help people find it in goatty's plugin 
 # category = "environment"             # default; "prompt" for prompt modules
 
 [compat]
-goatty = ">=0.0.1"         # semver requirement on goatty's version
+goatty = ">=0.0.1"         # semver requirement on goatty's version (a pre-release counts as its
+#                            release: 0.5.0-rc.1 meets ">=0.5.0")
 os = ["linux"]             # the OSes it supports (linux, macos, windows). An OS listed here
 #                            without a build for it uses the tool from the system's package
 #                            manager (Homebrew on a Mac): say how to install it in `description`
-# shells = ["zsh"]         # default; add "powershell" for Windows (goatty's managed shell there)
+# shells = ["zsh"]         # default; add "powershell" for Windows (goatty's managed shell there,
+#                            see [powershell] below)
 
 # [requires]
 # commands = ["docker"]    # programs the user must already have (goatty won't install them);
 #                          # the integration stays off without them
+# optional = ["xdg-open"]  # used when there: only the aliases and suffix aliases that run one
+#                          # wait for it, the rest of the plugin loads anyway (a plugin that opens
+#                          # files lists xdg-open, open and Invoke-Item here, each item with its
+#                          # `os`). Older goatty builds refuse it: set [compat] goatty
 # plugins = ["fzf"]        # other plugins that must be installed first
 
 # --- The program goatty downloads ----------------------------------------------
@@ -58,6 +66,10 @@ os = ["linux"]             # the OSes it supports (linux, macos, windows). An OS
 id = "fd"                  # directory under tools/
 version = "10.5.0"         # the TOOL's version
 bin = ["fd"]               # executables, relative to the asset's root; linked as bin/<file name>
+# Optional: the oldest copy on the user's PATH that works with your options,
+# as `fd --version` prints it. An older one counts as missing: goatty installs
+# its own and puts it first on PATH. Needs a goatty that knows the field.
+# min_system_version = "8.3.0"
 # Optional: a command that prints the tool's zsh completion function, starting
 # with one of `bin`. goatty runs it once after downloading its copy and keeps
 # the output as `_fd` on the shell's fpath (copies on the system bring their
@@ -74,7 +86,9 @@ completions = ["fd", "--gen-completions", "zsh"]
 # `system_paths` instead of (or next to) `bin`.
 
 [[package.asset]]
-target = "x86_64-linux"    # x86_64/aarch64 × linux/macos/windows, or "any"; Windows on ARM
+target = "x86_64-linux"    # x86_64/aarch64 × linux/macos/windows, arm-linux (32-bit, armv6+
+#                            hard float), riscv64-linux, or "any" (goatty 0.4.0 and older refuse
+#                            the arm and riscv64 targets); Windows on ARM
 #                            takes x86_64-windows (emulated) when there's no aarch64-windows build,
 #                            Apple silicon takes x86_64-macos (Rosetta 2) the same way. A universal
 #                            macOS build is listed twice: x86_64-macos and aarch64-macos
@@ -162,6 +176,8 @@ choices = [
   { value = "always", label = "Always" },
   { value = "never", label = "Never" },
 ]
+# A choice can add its own argument instead of the setting's `arg`
+# ("" = none): { value = "auto", label = "Automatic", arg = "" }
 
 [[setting]]
 id = "fzf_files"
@@ -268,11 +284,19 @@ when = "fzf_files"
 # when = "selection" `fill` names the text or path input the selected text
 # fills in (still asked, so the user sees it). Needs a goatty with menus.
 #
+# `open_in` runs the command in a new split or tab instead of typing it into
+# the focused pane (split-right, split-down, split-left, split-up, tab; the
+# default is "current"): for programs that take over the screen (a TUI, a log
+# viewer) while the user keeps their prompt. The pane closes when the
+# program ends. Users can change it in Settings → Custom commands. Needs a
+# goatty with placements: set [compat] goatty accordingly.
+#
 # [[command]]
 # id = "find"                      # palette id: plugin.<plugin id>.find
 # title = "Find files by name"
 # keywords = ["search", "locate"]
 # run = ["fd", "--max-depth={depth}", "{pattern}", "{dir}"]
+# # open_in = "split-right"
 #
 # [command.menu]
 # icon = "search"
@@ -418,6 +442,7 @@ when = "fzf_files"
 # default = "no"
 #
 # [[expansion]]
+# id = "basenames"                 # optional: what users switch it off by (default: the words)
 # say = "| only file names"
 # to = "| xargs -n1 basename"
 
@@ -491,6 +516,24 @@ when = "fcd"               # only when the setting is on
 # after = ["fzf"]
 # `init` always runs before the package scripts are sourced, so it can set the
 # variables a zsh plugin reads when it loads.
+
+# --- PowerShell (Windows) ----------------------------------------------------------
+#
+# On Windows goatty's managed shell is PowerShell. Aliases, env, files,
+# commands and snippets work there as they are (goatty quotes for
+# PowerShell); add "powershell" to [compat] shells and "windows" to
+# [compat] os, plus a `x86_64-windows` asset. Shell code is its own file:
+# a .ps1 that goatty dot-sources at startup, under the same `shell-code`
+# permission. While it runs, $goatty_settings['<id>'] holds each setting's
+# value and $goatty_plugin_dir the plugin's directory. Same rules as zsh:
+# no network, no output, nothing slow. A [[package]] `source` can be a .ps1
+# (dot-sourced) or .psm1 (imported) for PowerShell modules.
+#
+# [powershell]
+# init = "pwsh/init.ps1"
+# when = "fcd"
+# load = "normal"          # same slots as [zsh]
+# after = ["fzf"]
 
 # --- Permissions -----------------------------------------------------------------
 #
