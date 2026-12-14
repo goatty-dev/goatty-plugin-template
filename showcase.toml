@@ -41,3 +41,9 @@ output = """
 <bright-cyan>src/</bright-cyan><cyan>lib.rs</cyan>
 <bright-cyan>src/</bright-cyan><cyan>main.rs</cyan>
 """
+
+# A command that shows what goes wrong without the plugin (a typo it fixes,
+# say) can be shown as unknown, in red like syntax highlighting does:
+#   type = "gti status"
+#   fails = true
+#   output = "<red>zsh: command not found: gti</red>"
