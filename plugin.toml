@@ -113,7 +113,8 @@ root = "fd-v10.5.0-aarch64-unknown-linux-musl"
 # control for the type and checks values, so a typo can't break a shell.
 #
 # Types: bool (toggle), choice (buttons/list), integer (stepper; min/max/step/unit),
-#        string, path (~ is the home directory), list (comma-separated in the GUI).
+#        string, path (~ is the home directory), list (comma-separated in the GUI),
+#        secret (a password or token; see below).
 #
 # Pick the handful of options that matter, and explain each one in plain words
 # in `help`. That's what makes a tool approachable.
@@ -122,7 +123,8 @@ root = "fd-v10.5.0-aarch64-unknown-linux-musl"
 # templates in [[alias]] args, [[env]] values and [[file]] lines:
 #   {args}       every setting's argument, in this file's order (a whole list item)
 #   {<id>.arg}   one setting's argument(s) (a whole list item; may be empty)
-#   {<id>}       the value itself (bools: true/false; lists: joined with `separator`)
+#   {<id>}       the value itself (bools: true/false; lists: joined with `separator`;
+#                a secret: the path of the file holding it)
 #   {value}      inside a setting's own `arg`
 #   {{ and }}    literal braces
 # goatty quotes everything it generates: a value can never become shell code.
@@ -216,6 +218,24 @@ advanced = true            # behind "Show advanced settings"
 # max = 100
 # unit = "levels"
 # arg = "--max-depth={value}"
+#
+# A password or token is a `secret`, never a string: other values are plain
+# text in host.json and travel to your other hosts with the shared config.
+# A secret is kept on each host in a file only you can read, entered on the
+# plugin's page (or `goattyd plugin set fd token -`, the value on stdin), and
+# {token} in templates is that FILE's path, never the value: export it and
+# let your script read the file. No `default`, and no `when` on it. Older
+# goatty builds refuse it: set `[compat] goatty = ">=0.4.6"`.
+#
+# [[setting]]
+# id = "token"
+# label = "API token"
+# help = "Create one in your account's settings."
+# type = "secret"
+#
+# [[env]]
+# name = "MY_TOOL_TOKEN_FILE"
+# value = "{token}"
 
 # --- How the settings reach the tool ---------------------------------------------
 #
@@ -406,7 +426,9 @@ when = "fzf_files"
 # itself). `line` is shell text; every {input} becomes ONE quoted word, so a
 # placeholder must not sit inside quotes. Inputs take the [[command.input]]
 # fields plus: `type = "flag"` with `on = "-H"` (yes inserts it), `multiple`
-# (several values, each its own word), and a `source`: a program of this
+# (several values, each its own word: on choice, path and folder inputs and
+# inputs with a source; path and folder need goatty >=0.4.6, so set
+# `[compat] goatty`), and a `source`: a program of this
 # plugin (or a required command) whose output lines are suggestions, run by
 # goatty on the tab's host without a shell (`split`, `column`, `label`,
 # `detail`, `skip`, `on_fail`, `timeout`). `safety` (safe | changes |

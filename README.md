@@ -63,7 +63,7 @@ goattyd plugin reload my-tools                     # then review the diff and in
 goattyd plugin share my-tools                      # every host that follows your shared config gets it
 ```
 
-A coding agent can do all of this for you: without a terminal, `create` and `reload` stop before installing, and `goatty open goatty://plugins/my-tools` shows you the review in goatty, where you approve it with one click. Don't put passwords or tokens in a setting (settings are stored as plain text and shared with your other hosts): use a `path` setting that points at a file only you can read (`chmod 600`).
+A coding agent can do all of this for you: without a terminal, `create` and `reload` stop before installing, and `goatty open goatty://plugins/my-tools` shows you the review in goatty, where you approve it with one click. Don't put passwords or tokens in an ordinary setting (settings are stored as plain text and shared with your other hosts): use a `type = "secret"` setting (goatty 0.4.6 or newer), which goatty keeps on each host in a file only you can read and hands your script as a path. For older goatty builds, use a `path` setting that points at a file only you can read (`chmod 600`).
 
 Settings → Plugins marks it **Personal**, with **Reload** and **Open folder**. A shared personal plugin travels as text inside goatty's signed shared config (at most 48 KiB, no downloads), and each host reviews it once before it runs there. Scripts are per OS: if your other machines run Windows or macOS, give them their own `[[script]]` (see `plugin.toml`).
 
